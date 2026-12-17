@@ -29,6 +29,18 @@ locals {
     : (local.is_mysql ? "mysql8.0" : "postgres${local.pg_major_version}")
   )
 
+  effective_password = var.master_password != null ? var.master_password : random_password.master[0].result
+
+  effective_db_parameters = local.is_postgres ? [
+    { name = "max_connections", value = var.max_connections },
+    { name = "log_statement", value = var.log_statement },
+    { name = "work_mem", value = var.work_mem }
+    ] : (
+    local.is_mysql ? [
+      { name = "max_connections", value = var.max_connections }
+    ] : []
+  )
+
   common_tags = merge(
     {
       Name        = "${var.name_prefix}-${var.environment}-db"
@@ -44,10 +56,6 @@ resource "random_password" "master" {
   count   = var.master_password == null ? 1 : 0
   length  = 24
   special = false
-}
-
-locals {
-  effective_password = var.master_password != null ? var.master_password : random_password.master[0].result
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -106,22 +114,7 @@ resource "aws_db_parameter_group" "rds" {
   family = local.effective_pg_family
 
   dynamic "parameter" {
-    for_each = local.is_postgres ? [
-      { name = "max_connections", value = var.max_connections },
-      { name = "log_statement", value = var.log_statement },
-      { name = "work_mem", value = var.work_mem }
-    ] : []
-
-    content {
-      name  = parameter.value.name
-      value = parameter.value.value
-    }
-  }
-
-  dynamic "parameter" {
-    for_each = local.is_mysql ? [
-      { name = "max_connections", value = var.max_connections }
-    ] : []
+    for_each = local.effective_db_parameters
 
     content {
       name  = parameter.value.name
@@ -146,22 +139,7 @@ resource "aws_rds_cluster_parameter_group" "aurora" {
   family = local.effective_pg_family
 
   dynamic "parameter" {
-    for_each = local.is_postgres ? [
-      { name = "max_connections", value = var.max_connections },
-      { name = "log_statement", value = var.log_statement },
-      { name = "work_mem", value = var.work_mem }
-    ] : []
-
-    content {
-      name  = parameter.value.name
-      value = parameter.value.value
-    }
-  }
-
-  dynamic "parameter" {
-    for_each = local.is_mysql ? [
-      { name = "max_connections", value = var.max_connections }
-    ] : []
+    for_each = local.effective_db_parameters
 
     content {
       name  = parameter.value.name

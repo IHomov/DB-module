@@ -46,9 +46,9 @@ module "rds" {
 
 ```
 
-## Варіант 2: Звичайний RDS (PostgreSQL)
+## Варіант 2: Aurora Cluster (PostgreSQL)
 
-
+```hcl
 module "rds_aurora" {
   source = "./modules/rds"
 
@@ -72,7 +72,8 @@ module "rds_aurora" {
   }
 }
 
-``
+```
+
 
 ## Як змінити тип БД, engine, клас інстансу та параметри
 Перемкнути звичайний RDS ↔ Aurora:
@@ -92,7 +93,6 @@ module "rds_aurora" {
 
 ## Опис змінних
 
-## Опис змінних
 
 | Змінна | Тип | За замовчуванням | Опис |
 | :--- | :--- | :--- | :--- |

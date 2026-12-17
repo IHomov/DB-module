@@ -1,11 +1,11 @@
 output "endpoint" {
   description = "Endpoint для підключення (writer endpoint для Aurora або address для звичайного RDS)"
-  value       = var.use_aurora ? aws_rds_cluster.this[0].endpoint : aws_db_instance.this[0].address
+  value       = var.use_aurora ? try(aws_rds_cluster.this[0].endpoint, null) : try(aws_db_instance.this[0].address, null)
 }
 
 output "reader_endpoint" {
   description = "Reader endpoint для Aurora (null для звичайного RDS)"
-  value       = var.use_aurora ? aws_rds_cluster.this[0].reader_endpoint : null
+  value       = var.use_aurora ? try(aws_rds_cluster.this[0].reader_endpoint, null) : null
 }
 
 output "port" {
@@ -42,8 +42,8 @@ output "db_subnet_group_name" {
 output "parameter_group_name" {
   description = "Назва створеної Parameter Group"
   value = var.use_aurora ? (
-    aws_rds_cluster_parameter_group.aurora[0].name
+    try(aws_rds_cluster_parameter_group.aurora[0].name, null)
     ) : (
-    aws_db_parameter_group.rds[0].name
+    try(aws_db_parameter_group.rds[0].name, null)
   )
 }

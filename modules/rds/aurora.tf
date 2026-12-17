@@ -36,8 +36,8 @@ resource "aws_rds_cluster_instance" "writer" {
   engine_version     = aws_rds_cluster.this[0].engine_version
   instance_class     = local.effective_instance_class
 
-  db_subnet_group_name = aws_db_subnet_group.this.name
-  publicly_accessible  = var.publicly_accessible
+
+  publicly_accessible = var.publicly_accessible
 
   tags = merge(local.common_tags, {
     Name = "${var.name_prefix}-${var.environment}-aurora-writer"
@@ -55,8 +55,8 @@ resource "aws_rds_cluster_instance" "readers" {
   engine_version     = aws_rds_cluster.this[0].engine_version
   instance_class     = local.effective_instance_class
 
-  db_subnet_group_name = aws_db_subnet_group.this.name
-  publicly_accessible  = var.publicly_accessible
+
+  publicly_accessible = var.publicly_accessible
 
   tags = merge(local.common_tags, {
     Name = "${var.name_prefix}-${var.environment}-aurora-reader-${count.index + 1}"
